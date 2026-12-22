@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Uma Rosa para Jhay</title>
+  <style>
+    /* =====================================================================
+       1. BASE & DARK ROMANTIC THEME (ZERO EXTERNAL DEPENDENCIES)
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 22%, #230c14 0%, #090306 100%);
+      color: #fdf5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Petals layer for birthday celebration */
+    #petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .petal-particle {
+      position: absolute;
+      top: -24px;
+      border-radius: 65% 12% 65% 12%;
+      opacity: 0;
+      animation: petalFall linear forwards;
+    }
+
+    @keyframes petalFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% { opacity: 0.85; }
+      85% { opacity: 0.7; }
+      100% {
+        transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(var(--rot, 240deg));
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       2. TWO-SCREEN FLOW (#tela1 & #tela2)
+       ===================================================================== */
+    .tela {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 28px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #tela1 {
+      display: flex;
+    }
+
+    #tela2 {
+      display: none;
+      justify-content: flex-start;
+      padding-top: 22px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* =====================================================================
+       3. GOLDEN PILL BADGE & TYPOGRAPHY
+       ===================================================================== */
+    .pill-badge {
+      display: inline-block;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(240, 211, 153, 0.12);
+      border: 1px solid rgba(240, 211, 153, 0.45);
+      color: #f0d399;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+    }
+
+    .pill-badge.birthday {
+      background: rgba(240, 211, 153, 0.24);
+      border-color: #f0d399;
+      color: #fff9ec;
+      box-shadow: 0 0 22px rgba(240, 211, 153, 0.42);
+    }
+
+    .main-title {
+      font-size: 30px;
+      font-weight: 600;
+      color: #fdf5f7;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #f0d399;
+      opacity: 0.88;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* =====================================================================
+       4. SCREEN 1: PREVIEW, COLOR SWATCHES & CONTROLS
+       ===================================================================== */
+    .preview-stage {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px auto;
+    }
+
+    .preview-stage svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    .swatches-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(253, 245, 247, 0.62);
+      margin-bottom: -6px;
+    }
+
+    .swatches-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .swatch-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.92);
+    }
+
+    .swatch-btn.active {
+      border-color: #f0d399;
+      transform: scale(1.14);
+      box-shadow: 0 0 14px rgba(240, 211, 153, 0.6);
+    }
+
+    .swatch-name {
+      font-size: 12.5px;
+      color: #f0d399;
+      margin-top: -8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 300px;
+      padding: 15px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 211, 153, 0.55);
+      background: linear-gradient(135deg, #d9264f 0%, #7f122d 100%);
+      color: #fdf5f7;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(217, 38, 79, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      margin-top: 4px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-subtle {
+      background: none;
+      border: none;
+      color: rgba(240, 211, 153, 0.85);
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 12px;
+      margin-top: 2px;
+    }
+
+    .date-select {
+      width: 100%;
+      max-width: 340px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(240, 211, 153, 0.4);
+      background: #17080e;
+      color: #fdf5f7;
+      font-size: 13.5px;
+      outline: none;
+      display: none;
+    }
+
+    .date-select.visible {
+      display: block;
+    }
+
+    /* =====================================================================
+       5. SCREEN 2: TOP BAR, LARGE ROSE/BOUQUET STAGE & GLASS CARD
+       ===================================================================== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-back {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 211, 153, 0.38);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fdf5f7;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-back:active {
+      transform: scale(0.96);
+    }
+
+    .date-display {
+      font-size: 13.5px;
+      color: rgba(240, 211, 153, 0.88);
+      text-align: right;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px auto 2px;
+    }
+
+    .stage-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.72));
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Golden Pulsing Halo & Sparkles (2027-02-07) */
+    .glow-wrap {
+      position: absolute;
+      inset: -16px;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+
+    .glow-wrap.active {
+      display: block;
+    }
+
+    .golden-halo {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 211, 153, 0.48) 0%, rgba(240, 211, 153, 0.18) 45%, transparent 72%);
+      animation: haloPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.65; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff9e6;
+      box-shadow: 0 0 10px 3px rgba(240, 211, 153, 0.9), 0 0 20px 6px rgba(240, 211, 153, 0.45);
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    .sparkle.s1 { top: 8%; left: 16%; animation-delay: 0s; }
+    .sparkle.s2 { top: 14%; right: 12%; width: 7px; height: 7px; animation-delay: 0.4s; }
+    .sparkle.s3 { top: 46%; left: 3%; width: 7px; height: 7px; animation-delay: 0.8s; }
+    .sparkle.s4 { top: 48%; right: 4%; width: 9px; height: 9px; animation-delay: 1.2s; }
+    .sparkle.s5 { bottom: 18%; left: 18%; width: 6px; height: 6px; animation-delay: 1.5s; }
+    .sparkle.s6 { bottom: 16%; right: 16%; width: 8px; height: 8px; animation-delay: 0.6s; }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.35); opacity: 0.25; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* Glassmorphic Message Card */
+    .message-card {
+      width: 100%;
+      background: rgba(25, 10, 17, 0.72);
+      border: 1px solid rgba(240, 211, 153, 0.34);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      text-align: left;
+      animation: cardReveal 0.7s ease forwards;
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .special-badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(240, 211, 153, 0.14);
+      border: 1px solid rgba(240, 211, 153, 0.42);
+      color: #f0d399;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .card-header {
+      font-size: 19px;
+      color: #f0d399;
+      margin-bottom: 10px;
+    }
+
+    .card-body {
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: #fdf5f7;
+      margin-bottom: 18px;
+    }
+
+    .card-signature {
+      font-size: 15px;
+      color: #f0d399;
+      text-align: right;
+      padding-top: 12px;
+      border-top: 1px solid rgba(253, 245, 247, 0.12);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Falling petals layer -->
+  <div id="petals-layer" aria-hidden="true"></div>
+
+  <!-- ===================================================================
+       SCREEN 1 (#tela1): COUNTDOWN, PREVIEW & 6 COLOR SWATCHES
+       =================================================================== -->
+  <main id="tela1" class="tela">
+    <div class="container">
+      <div id="top-pill" class="pill-badge">Faltam -- dias para o seu aniversário</div>
+
+      <div>
+        <h1 class="main-title serif">Uma Rosa para Jhay</h1>
+        <p class="subtitle serif">com carinho, Josie</p>
+      </div>
+
+      <!-- Centered Rose / Bouquet Preview -->
+      <div class="preview-stage">
+        <div id="preview-glow" class="glow-wrap" aria-hidden="true">
+          <div class="golden-halo"></div>
+          <span class="sparkle s1"></span>
+          <span class="sparkle s2"></span>
+          <span class="sparkle s3"></span>
+          <span class="sparkle s4"></span>
+        </div>
+
+        <!-- Single Rose SVG -->
+        <svg id="preview-rose" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100,115 Q96,165 102,212" fill="none" stroke="#1f6f43" stroke-width="6" stroke-linecap="round" />
+          <path d="M98,156 C76,144 58,148 50,164 C68,170 84,166 98,156 Z" fill="#1b5e38" />
+          <path d="M100,175 C122,163 140,167 148,183 C130,189 114,185 100,175 Z" fill="#1b5e38" />
+          <g transform="translate(100, 86)">
+            <path class="petal-sec" d="M0,22 C-42,22 -62,-12 -44,-40 C-30,-60 -6,-48 -2,-20 Z" fill="#8f1431" />
+            <path class="petal-sec" d="M0,22 C42,22 62,-12 44,-40 C30,-60 6,-48 2,-20 Z" fill="#8f1431" />
+            <path class="petal-pri" d="M-28,12 C-36,-20 -20,-50 0,-52 C20,-50 36,-20 28,12 C12,20 -12,20 -28,12 Z" fill="#d9264f" />
+            <path class="petal-pri" d="M2,22 C-30,22 -44,-6 -30,-30 C-18,-46 2,-36 6,-12 Z" fill="#d9264f" />
+            <path class="petal-pri" d="M-2,22 C30,22 44,-6 30,-30 C18,-46 -2,-36 -6,-12 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-16,10 C-20,-12 -12,-32 0,-34 C12,-32 20,-12 16,10 C6,18 -6,18 -16,10 Z" fill="#8f1431" />
+            <path d="M-8,-18 C-2,-26 8,-24 10,-14 C12,-6 -4,-2 -6,-10" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+        </svg>
+
+        <!-- 7-Rose Bouquet SVG (2027-02-07) -->
+        <svg id="preview-bouquet" viewBox="0 0 240 240" style="display: none;" xmlns="http://www.w3.org/2000/svg">
+          <path d="M120,218 L52,102 L120,74 L188,102 Z" fill="rgba(240,211,153,0.16)" stroke="rgba(240,211,153,0.5)" stroke-width="1.8" />
+          <path d="M120,176 C84,142 54,126 38,94 C66,96 92,122 118,162 Z" fill="#1b5e38" />
+          <path d="M120,176 C156,142 186,126 202,94 C174,96 148,122 122,162 Z" fill="#1b5e38" />
+          <path d="M120,162 C102,118 82,78 72,48 C96,62 110,104 120,152 Z" fill="#1f6f43" />
+          <path d="M120,162 C138,118 158,78 168,48 C144,62 130,104 120,152 Z" fill="#1f6f43" />
+          <path d="M120,108 L120,206 M82,94 L120,198 M158,94 L120,198 M60,118 L120,202 M180,118 L120,202 M96,68 L120,196 M144,68 L120,196" stroke="#14452b" stroke-width="4.5" stroke-linecap="round" />
+          <g transform="translate(96, 66) scale(0.56)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(144, 66) scale(0.56)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(62, 114) scale(0.54)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(178, 114) scale(0.54)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(86, 102) scale(0.62)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(154, 102) scale(0.62)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(120, 96) scale(0.68)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(120, 178)">
+            <path d="M0,0 C-22,-18 -40,-6 -34,12 C-28,24 -10,12 0,0 Z" fill="#f0d399" stroke="#a67c32" stroke-width="1.5" />
+            <path d="M0,0 C22,-18 40,-6 34,12 C28,24 10,12 0,0 Z" fill="#f0d399" stroke="#a67c32" stroke-width="1.5" />
+            <path d="M-4,4 L-18,36 L-6,30 L0,4 Z" fill="#d4b06a" />
+            <path d="M4,4 L18,36 L6,30 L0,4 Z" fill="#d4b06a" />
+            <circle cx="0" cy="0" r="7" fill="#fff3c4" stroke="#a67c32" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+
+      <span class="swatches-label">Escolha a cor</span>
+      <div class="swatches-row">
+        <button type="button" class="swatch-btn active" data-cor="vermelha" style="background: #d9264f;" aria-label="Vermelha"></button>
+        <button type="button" class="swatch-btn" data-cor="rosa" style="background: #f48fb1;" aria-label="Rosa Suave"></button>
+        <button type="button" class="swatch-btn" data-cor="branca" style="background: #f5f0f2;" aria-label="Branca"></button>
+        <button type="button" class="swatch-btn" data-cor="dourada" style="background: #f0c05a;" aria-label="Dourada"></button>
+        <button type="button" class="swatch-btn" data-cor="lilas" style="background: #b388eb;" aria-label="Lilás"></button>
+        <button type="button" class="swatch-btn" data-cor="azul" style="background: #5fa8d3;" aria-label="Azul"></button>
+      </div>
+      <div id="swatch-name" class="swatch-name">Vermelha</div>
+
+      <button id="btn-abrir" type="button" class="btn-primary">Abrir meu presente</button>
+
+      <button id="btn-outro-dia" type="button" class="btn-subtle">Ver outro dia</button>
+      <select id="select-data" class="date-select" aria-label="Escolher data"></select>
+    </div>
+  </main>
+
+  <!-- ===================================================================
+       SCREEN 2 (#tela2): LARGE ROSE/BOUQUET STAGE & MESSAGE CARD
+       =================================================================== -->
+  <section id="tela2" class="tela">
+    <div class="container">
+      <div class="top-bar">
+        <button id="btn-voltar" type="button" class="btn-back">&larr; Voltar</button>
+        <span id="date-display" class="date-display">22 de dezembro de 2026</span>
+      </div>
+
+      <div class="stage-wrap">
+        <div id="stage-glow" class="glow-wrap" aria-hidden="true">
+          <div class="golden-halo"></div>
+          <span class="sparkle s1"></span>
+          <span class="sparkle s2"></span>
+          <span class="sparkle s3"></span>
+          <span class="sparkle s4"></span>
+          <span class="sparkle s5"></span>
+          <span class="sparkle s6"></span>
+        </div>
+
+        <!-- Large Single Rose SVG -->
+        <svg id="stage-rose" class="stage-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100,115 Q96,165 102,212" fill="none" stroke="#1f6f43" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M98,156 C76,144 58,148 50,164 C68,170 84,166 98,156 Z" fill="#1b5e38" />
+          <path d="M100,175 C122,163 140,167 148,183 C130,189 114,185 100,175 Z" fill="#1b5e38" />
+          <g transform="translate(100, 86)">
+            <path class="petal-sec" d="M0,22 C-42,22 -62,-12 -44,-40 C-30,-60 -6,-48 -2,-20 Z" fill="#8f1431" />
+            <path class="petal-sec" d="M0,22 C42,22 62,-12 44,-40 C30,-60 6,-48 2,-20 Z" fill="#8f1431" />
+            <path class="petal-pri" d="M-28,12 C-36,-20 -20,-50 0,-52 C20,-50 36,-20 28,12 C12,20 -12,20 -28,12 Z" fill="#d9264f" />
+            <path class="petal-pri" d="M2,22 C-30,22 -44,-6 -30,-30 C-18,-46 2,-36 6,-12 Z" fill="#d9264f" />
+            <path class="petal-pri" d="M-2,22 C30,22 44,-6 30,-30 C18,-46 -2,-36 -6,-12 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-16,10 C-20,-12 -12,-32 0,-34 C12,-32 20,-12 16,10 C6,18 -6,18 -16,10 Z" fill="#8f1431" />
+            <path d="M-8,-18 C-2,-26 8,-24 10,-14 C12,-6 -4,-2 -6,-10" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+        </svg>
+
+        <!-- Large 7-Rose Bouquet SVG (2027-02-07) -->
+        <svg id="stage-bouquet" class="stage-svg" viewBox="0 0 240 240" style="display: none;" xmlns="http://www.w3.org/2000/svg">
+          <path d="M120,218 L52,102 L120,74 L188,102 Z" fill="rgba(240,211,153,0.16)" stroke="rgba(240,211,153,0.5)" stroke-width="1.8" />
+          <path d="M120,176 C84,142 54,126 38,94 C66,96 92,122 118,162 Z" fill="#1b5e38" />
+          <path d="M120,176 C156,142 186,126 202,94 C174,96 148,122 122,162 Z" fill="#1b5e38" />
+          <path d="M120,162 C102,118 82,78 72,48 C96,62 110,104 120,152 Z" fill="#1f6f43" />
+          <path d="M120,162 C138,118 158,78 168,48 C144,62 130,104 120,152 Z" fill="#1f6f43" />
+          <path d="M120,108 L120,206 M82,94 L120,198 M158,94 L120,198 M60,118 L120,202 M180,118 L120,202 M96,68 L120,196 M144,68 L120,196" stroke="#14452b" stroke-width="4.5" stroke-linecap="round" />
+          <g transform="translate(96, 66) scale(0.56)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(144, 66) scale(0.56)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(62, 114) scale(0.54)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(178, 114) scale(0.54)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(86, 102) scale(0.62)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(154, 102) scale(0.62)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(120, 96) scale(0.68)">
+            <circle cx="0" cy="0" r="34" class="petal-sec" fill="#8f1431" />
+            <path class="petal-pri" d="M-24,6 C-30,-16 -14,-34 0,-34 C14,-34 30,-16 24,6 C10,18 -10,18 -24,6 Z" fill="#d9264f" />
+            <path class="petal-sec" d="M-12,4 C-16,-10 -8,-22 0,-22 C8,-22 16,-10 12,4 Z" fill="#8f1431" />
+            <path d="M-7,-8 C-2,-15 7,-14 8,-6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(120, 178)">
+            <path d="M0,0 C-22,-18 -40,-6 -34,12 C-28,24 -10,12 0,0 Z" fill="#f0d399" stroke="#a67c32" stroke-width="1.5" />
+            <path d="M0,0 C22,-18 40,-6 34,12 C28,24 10,12 0,0 Z" fill="#f0d399" stroke="#a67c32" stroke-width="1.5" />
+            <path d="M-4,4 L-18,36 L-6,30 L0,4 Z" fill="#d4b06a" />
+            <path d="M4,4 L18,36 L6,30 L0,4 Z" fill="#d4b06a" />
+            <circle cx="0" cy="0" r="7" fill="#fff3c4" stroke="#a67c32" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Glassmorphic Message Card -->
+      <article class="message-card">
+        <div id="special-badge" class="special-badge" style="display: none;"></div>
+        <h2 class="card-header serif">Para Jhay,</h2>
+        <p id="card-body" class="card-body"></p>
+        <p class="card-signature serif">Com carinho, Josie</p>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. COLOR PALETTES
+         =================================================================== */
+      var COLORS = {
+        vermelha: { name: 'Vermelha',   pri: '#d9264f', sec: '#8f1431' },
+        rosa:     { name: 'Rosa Suave', pri: '#f48fb1', sec: '#b94b72' },
+        branca:   { name: 'Branca',     pri: '#f5f0f2', sec: '#c2b6bb' },
+        dourada:  { name: 'Dourada',    pri: '#f0c05a', sec: '#a87d28' },
+        lilas:    { name: 'Lilás',      pri: '#b388eb', sec: '#6f48a8' },
+        azul:     { name: 'Azul',       pri: '#5fa8d3', sec: '#2d6a91' }
+      };
+
+      /* ===================================================================
+         2. EXACT 48 DAILY MESSAGES (2026-12-22 TO 2027-02-07)
+            - 2026-12-22: "linda" + 4 months together + start of countdown
+            - 2027-01-22: "linda" + 5 months together ("mais um mês se completa")
+            - 2026-12-25, 2027-01-01, 2027-01-04, 2027-02-07: "meu amor"
+            - All other 42 days: direct, warm, romantic writing WITHOUT any nickname
+            - Zero ambiguous mentions of "encontros" or others
+         =================================================================== */
+      var MESSAGES = [
+        { d: '2026-12-22', l: '22 de dezembro de 2026', badge: '4 meses juntas! ✨', m: 'Feliz 4 meses juntas, linda! Hoje também começa a nossa contagem regressiva até o seu aniversário, em 7 de fevereiro. Obrigada por cada momento vivido até aqui e por deixar os meus dias mais bonitos.' },
+        { d: '2026-12-23', l: '23 de dezembro de 2026', m: 'Que o dia de hoje chegue com calma, leveza e a certeza de que existe alguém torcendo muito pela sua felicidade a cada instante.' },
+        { d: '2026-12-24', l: '24 de dezembro de 2026', m: 'Que esta véspera de Natal traga paz para o seu coração, abraços sinceros e uma noite quentinha cheia de boas energias.' },
+        { d: '2026-12-25', l: '25 de dezembro de 2026', badge: 'Feliz Natal ✨', m: 'Feliz Natal, meu amor! Que o brilho de hoje renove as suas esperanças e encha a sua vida de motivos para sorrir. Você é um dos presentes mais bonitos que eu já recebi.' },
+        { d: '2026-12-26', l: '26 de dezembro de 2026', m: 'Depois da noite especial, que fique a serenidade no peito e a doçura em cada pequeno detalhe do seu dia.' },
+        { d: '2026-12-27', l: '27 de dezembro de 2026', m: 'Você tem uma maneira única de deixar tudo mais leve. Que o universo devolva em dobro toda a bondade que você carrega.' },
+        { d: '2026-12-28', l: '28 de dezembro de 2026', m: 'Olhe para tudo o que você superou neste ano e sinta orgulho da sua caminhada. A sua força inspira.' },
+        { d: '2026-12-29', l: '29 de dezembro de 2026', m: 'O ano já está chegando ao fim, mas o carinho que sinto por você só cresce e se fortalece a cada dia.' },
+        { d: '2026-12-30', l: '30 de dezembro de 2026', m: 'Guarde no peito apenas o que trouxe alegria e paz. Que o próximo capítulo venha cheio de boas surpresas.' },
+        { d: '2026-12-31', l: '31 de dezembro de 2026', m: 'Na despedida deste ano, fica a gratidão por cada conversa, risada e cuidado compartilhado. Que a virada seja repleta de luz.' },
+        { d: '2027-01-01', l: '1 de janeiro de 2027', badge: 'Feliz Ano Novo ✨', m: 'Feliz Ano Novo, meu amor! Que 2027 seja um ano leve, próspero e muito feliz, com saúde, sonhos realizados e muito carinho entre nós.' },
+        { d: '2027-01-02', l: '2 de janeiro de 2027', m: 'Que os primeiros dias deste novo ano venham acompanhados de tranquilidade, boas notícias e esperança renovada.' },
+        { d: '2027-01-03', l: '3 de janeiro de 2027', m: 'Sem pressa e com verdade no coração, tudo vai se ajeitando no tempo certo. Que o seu domingo seja muito sereno.' },
+        { d: '2027-01-04', l: '4 de janeiro de 2027', badge: 'Meu Aniversário ✨', m: 'Hoje é o meu aniversário, meu amor, mas o meu maior presente é ter você presente hoje e sempre na minha vida. Obrigada por iluminar os meus dias e caminhar comigo.' },
+        { d: '2027-01-05', l: '5 de janeiro de 2027', m: 'Se a rotina pesar em algum momento hoje, pare por um segundo e lembre que há alguém sorrindo só de pensar em você.' },
+        { d: '2027-01-06', l: '6 de janeiro de 2027', m: 'Que a delicadeza acompanhe cada passo seu hoje e que o seu sorriso continue brilhando com toda essa luz própria.' },
+        { d: '2027-01-07', l: '7 de janeiro de 2027', m: 'Falta exatamente um mês para o seu aniversário. Cada pétala desta contagem carrega um desejo sincero de ver você cada vez mais feliz.' },
+        { d: '2027-01-08', l: '8 de janeiro de 2027', m: 'Entre tantas coisas passageiras, o cuidado e o carinho que eu sinto por você são daqueles que criam raiz e florescem.' },
+        { d: '2027-01-09', l: '9 de janeiro de 2027', m: 'Permita-se descansar sem culpa hoje. Você dá o seu melhor todos os dias e merece um momento de paz.' },
+        { d: '2027-01-10', l: '10 de janeiro de 2027', m: 'Que a sua tarde seja tranquila e a sua noite traga sonhos leves e bonitos.' },
+        { d: '2027-01-11', l: '11 de janeiro de 2027', m: 'A sua maneira de enxergar o mundo e de cuidar de quem importa faz de você alguém realmente especial.' },
+        { d: '2027-01-12', l: '12 de janeiro de 2027', m: 'Um lembrete simples para hoje: beba água, respire fundo e nunca esqueça do valor imenso que você tem.' },
+        { d: '2027-01-13', l: '13 de janeiro de 2027', m: 'Mesmo nos dias corridos, existe sempre uma flor aberta aqui para lembrar o quanto você é admirada.' },
+        { d: '2027-01-14', l: '14 de janeiro de 2027', m: 'Que hoje apareça pelo menos um motivo inesperado para arrancar um sorriso bem sincero.' },
+        { d: '2027-01-15', l: '15 de janeiro de 2027', m: 'A metade de janeiro chegou e a vontade de celebrar a sua vida só cresce a cada dia.' },
+        { d: '2027-01-16', l: '16 de janeiro de 2027', m: 'Você merece dias calmos, abraços verdadeiros e um cuidado constante com o seu coração.' },
+        { d: '2027-01-17', l: '17 de janeiro de 2027', m: 'Quando a saudade bater, saiba que ela é recíproca e cheia de lembranças boas que aquecem o peito.' },
+        { d: '2027-01-18', l: '18 de janeiro de 2027', m: 'A sua luz não depende de tempo bom. Até nos dias nublados, a sua presença deixa tudo mais bonito.' },
+        { d: '2027-01-19', l: '19 de janeiro de 2027', m: 'Que a coragem guie os seus planos e a doçura esteja presente em cada escolha feita hoje.' },
+        { d: '2027-01-20', l: '20 de janeiro de 2027', m: 'Obrigada por existir exatamente do jeito que você é. A vida ficou mais leve e colorida desde que nossos caminhos se cruzaram.' },
+        { d: '2027-01-21', l: '21 de janeiro de 2027', m: 'Esta rosa traz um pedido silencioso: que a vida seja sempre gentil, generosa e cuidadosa com você.' },
+        { d: '2027-01-22', l: '22 de janeiro de 2027', badge: 'Mais um mês se completa · 5 meses juntas! ✨', m: 'Mais um mês se completa: feliz 5 meses juntas, linda! Que alegria dividir a vida com você, compartilhar risadas e construir memórias tão bonitas. Que venham muitos outros meses lado a lado.' },
+        { d: '2027-01-23', l: '23 de janeiro de 2027', m: 'Celebre até as pequenas vitórias de hoje. Cada passo dado com dedicação tem um valor gigante.' },
+        { d: '2027-01-24', l: '24 de janeiro de 2027', m: 'Duas semanas para o grande dia. Que a aproximação do seu aniversário já encha o seu coração de alegria.' },
+        { d: '2027-01-25', l: '25 de janeiro de 2027', m: 'Que nenhum medo seja maior que a sua vontade de viver coisas bonitas e realizar os seus sonhos.' },
+        { d: '2027-01-26', l: '26 de janeiro de 2027', m: 'Passando hoje apenas para deixar um abraço em forma de flor e lembrar que a sua felicidade importa demais.' },
+        { d: '2027-01-27', l: '27 de janeiro de 2027', m: 'O seu jeito carrega calma e a sua companhia traz paz. Que o seu dia seja tão bonito quanto a sua essência.' },
+        { d: '2027-01-28', l: '28 de janeiro de 2027', m: 'Faltam dez dias para o seu aniversário. A contagem regressiva entrou na reta final cheia de carinho.' },
+        { d: '2027-01-29', l: '29 de janeiro de 2027', m: 'Que a alegria encontre morada no seu coração e acompanhe todo o novo ciclo que está chegando.' },
+        { d: '2027-01-30', l: '30 de janeiro de 2027', m: 'É muito bonito acompanhar a sua caminhada e ver você tão perto de celebrar mais uma volta ao sol.' },
+        { d: '2027-01-31', l: '31 de janeiro de 2027', m: 'Último dia de janeiro. Amanhã começa o seu mês, trazendo novas chances, leveza e muita luz.' },
+        { d: '2027-02-01', l: '1 de fevereiro de 2027', m: 'Fevereiro chegou — o seu mês. Que os próximos dias sejam doces, tranquilos e cheios de boas surpresas.' },
+        { d: '2027-02-02', l: '2 de fevereiro de 2027', m: 'Faltam apenas cinco dias para o seu aniversário. Que o seu coração já comece a sentir toda a festa que você merece.' },
+        { d: '2027-02-03', l: '3 de fevereiro de 2027', m: 'Cada dia mais perto do dia 7 é um lembrete de como a sua vida é preciosa e digna de todas as comemorações.' },
+        { d: '2027-02-04', l: '4 de fevereiro de 2027', m: 'Três dias para comemorar a sua vida. Que esta reta final seja leve, doce e cercada de paz.' },
+        { d: '2027-02-05', l: '5 de fevereiro de 2027', m: 'Quase lá: faltam dois dias. Olhe para o caminho percorrido com gratidão e para o futuro com esperança.' },
+        { d: '2027-02-06', l: '6 de fevereiro de 2027', m: 'É amanhã. Nesta véspera, o desejo é simples: durma em paz e acorde pronta para viver um dia inesquecível.' },
+        { d: '2027-02-07', l: '7 de fevereiro de 2027', badge: 'Feliz Aniversário, Jhay! ✨', niver: true, m: 'Feliz Aniversário, meu amor! Hoje este buquê inteiro brilha para celebrar a sua vida. Obrigada por iluminar os meus dias com o seu jeito doce, forte e verdadeiro. Que o seu novo ciclo traga saúde, sonhos realizados, paz no coração e motivos sem fim para sorrir.' }
+      ];
+
+      /* ===================================================================
+         3. STATE & LOCAL STORAGE
+         =================================================================== */
+      var STORAGE_KEY = 'uma_rosa_para_jhay_cor';
+      var state = {
+        cor: 'vermelha',
+        idx: 0
+      };
+      var petalsTimer = null;
+
+      try {
+        var saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved && COLORS[saved]) state.cor = saved;
+      } catch (e) {}
+
+      /* ===================================================================
+         4. DOM REFERENCES
+         =================================================================== */
+      var tela1          = document.getElementById('tela1');
+      var tela2          = document.getElementById('tela2');
+      var topPill        = document.getElementById('top-pill');
+      var previewRose    = document.getElementById('preview-rose');
+      var previewBouquet = document.getElementById('preview-bouquet');
+      var previewGlow    = document.getElementById('preview-glow');
+      var swatchBtns     = document.querySelectorAll('.swatch-btn');
+      var swatchName     = document.getElementById('swatch-name');
+      var btnAbrir       = document.getElementById('btn-abrir');
+      var btnOutroDia    = document.getElementById('btn-outro-dia');
+      var selectData     = document.getElementById('select-data');
+
+      var btnVoltar      = document.getElementById('btn-voltar');
+      var dateDisplay    = document.getElementById('date-display');
+      var stageRose      = document.getElementById('stage-rose');
+      var stageBouquet   = document.getElementById('stage-bouquet');
+      var stageGlow      = document.getElementById('stage-glow');
+      var specialBadge   = document.getElementById('special-badge');
+      var cardBody       = document.getElementById('card-body');
+      var petalsLayer    = document.getElementById('petals-layer');
+
+      /* ===================================================================
+         5. HELPERS & UI UPDATES
+         =================================================================== */
+      function getTodayIndex() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1);
+        var d = String(now.getDate());
+        if (m.length < 2) m = '0' + m;
+        if (d.length < 2) d = '0' + d;
+        var key = y + '-' + m + '-' + d;
+
+        if (key <= '2026-12-22') return 0;
+        if (key >= '2027-02-07') return MESSAGES.length - 1;
+        for (var i = 0; i < MESSAGES.length; i++) {
+          if (MESSAGES[i].d === key) return i;
+        }
+        return 0;
+      }
+
+      function applyColor(corId) {
+        var c = COLORS[corId] || COLORS.vermelha;
+        state.cor = COLORS[corId] ? corId : 'vermelha';
+        swatchName.textContent = c.name;
+
+        var pri = document.querySelectorAll('.petal-pri');
+        for (var i = 0; i < pri.length; i++) pri[i].setAttribute('fill', c.pri);
+
+        var sec = document.querySelectorAll('.petal-sec');
+        for (var j = 0; j < sec.length; j++) sec[j].setAttribute('fill', c.sec);
+
+        for (var k = 0; k < swatchBtns.length; k++) {
+          swatchBtns[k].classList.toggle('active', swatchBtns[k].getAttribute('data-cor') === state.cor);
+        }
+
+        try {
+          window.localStorage.setItem(STORAGE_KEY, state.cor);
+        } catch (e) {}
+      }
+
+      function updateDayUI() {
+        var item = MESSAGES[state.idx] || MESSAGES[0];
+        var daysLeft = (MESSAGES.length - 1) - state.idx;
+        var isBirthday = Boolean(item.niver);
+
+        // Top pill badge on Screen 1
+        if (item.d === '2027-02-07' || isBirthday) {
+          topPill.textContent = 'Feliz Aniversário, Jhay! ✨';
+          topPill.classList.add('birthday');
+        } else if (item.d === '2026-12-22') {
+          topPill.textContent = '4 meses juntas · Faltam ' + daysLeft + ' dias para o seu aniversário';
+          topPill.classList.remove('birthday');
+        } else if (item.d === '2027-01-22') {
+          topPill.textContent = '5 meses juntas · Faltam ' + daysLeft + ' dias para o seu aniversário';
+          topPill.classList.remove('birthday');
+        } else if (daysLeft === 1) {
+          topPill.textContent = 'Falta 1 dia para o seu aniversário';
+          topPill.classList.remove('birthday');
+        } else {
+          topPill.textContent = 'Faltam ' + daysLeft + ' dias para o seu aniversário';
+          topPill.classList.remove('birthday');
+        }
+
+        // Toggle single rose vs glowing 7-rose bouquet
+        previewRose.style.display    = isBirthday ? 'none' : 'block';
+        previewBouquet.style.display = isBirthday ? 'block' : 'none';
+        previewGlow.classList.toggle('active', isBirthday);
+
+        stageRose.style.display    = isBirthday ? 'none' : 'block';
+        stageBouquet.style.display = isBirthday ? 'block' : 'none';
+        stageGlow.classList.toggle('active', isBirthday);
+
+        // Screen 2 text
+        dateDisplay.textContent = item.l;
+        cardBody.textContent = item.m;
+
+        if (item.badge) {
+          specialBadge.textContent = item.badge;
+          specialBadge.style.display = 'inline-block';
+        } else {
+          specialBadge.style.display = 'none';
+        }
+      }
+
+      function stopPetals() {
+        if (petalsTimer) {
+          clearInterval(petalsTimer);
+          petalsTimer = null;
+        }
+      }
+
+      function startPetals() {
+        stopPetals();
+        var color = COLORS[state.cor] ? COLORS[state.cor].pri : '#d9264f';
+        petalsTimer = setInterval(function () {
+          if (petalsLayer.childNodes.length > 26) return;
+          var p = document.createElement('div');
+          p.className = 'petal-particle';
+          var size = Math.random() * 8 + 7;
+          p.style.width = size + 'px';
+          p.style.height = (size * 1.3) + 'px';
+          p.style.left = (Math.random() * 100) + 'vw';
+          p.style.background = (Math.random() > 0.35) ? color : '#f0d399';
+          p.style.animationDuration = (Math.random() * 3 + 4.5).toFixed(2) + 's';
+          p.style.setProperty('--drift', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
+          p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 200 + 140)).toFixed(0) + 'deg');
+          petalsLayer.appendChild(p);
+          setTimeout(function () {
+            if (p.parentNode) p.parentNode.removeChild(p);
+          }, 8000);
+        }, 380);
+      }
+
+      /* ===================================================================
+         6. INIT & EVENTS
+         =================================================================== */
+      for (var i = 0; i < MESSAGES.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = MESSAGES[i].l + (MESSAGES[i].badge ? ' — ' + MESSAGES[i].badge : '');
+        selectData.appendChild(opt);
+      }
+
+      state.idx = getTodayIndex();
+      selectData.value = String(state.idx);
+      applyColor(state.cor);
+      updateDayUI();
+
+      for (var j = 0; j < swatchBtns.length; j++) {
+        swatchBtns[j].addEventListener('click', function () {
+          applyColor(this.getAttribute('data-cor'));
+        });
+      }
+
+      btnAbrir.addEventListener('click', function () {
+        updateDayUI();
+        tela1.style.display = 'none';
+        tela2.style.display = 'flex';
+        window.scrollTo(0, 0);
+        if (MESSAGES[state.idx] && MESSAGES[state.idx].niver) {
+          startPetals();
+        } else {
+          stopPetals();
+        }
+      });
+
+      btnVoltar.addEventListener('click', function () {
+        stopPetals();
+        tela2.style.display = 'none';
+        tela1.style.display = 'flex';
+        window.scrollTo(0, 0);
+      });
+
+      btnOutroDia.addEventListener('click', function () {
+        selectData.classList.toggle('visible');
+      });
+
+      selectData.addEventListener('change', function () {
+        var parsed = parseInt(this.value, 10);
+        if (!isNaN(parsed) && parsed >= 0 && parsed < MESSAGES.length) {
+          state.idx = parsed;
+          updateDayUI();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
