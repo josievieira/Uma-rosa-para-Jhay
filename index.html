@@ -633,7 +633,7 @@
   </section>
 
   <!-- Áudio do presente -->
-  <audio id="musica-presente" src="./forever.mp3" preload="auto"></audio>
+  <audio id="musica-presente" src="./forever.mp3" loop preload="auto"></audio>
 
   <script>
     (function () {
@@ -890,8 +890,7 @@
         tela2.style.display = 'flex';
         window.scrollTo(0, 0);
 
-        if (musicaPresente) {
-          musicaPresente.currentTime = 0;
+        if (musicaPresente && musicaPresente.paused) {
           musicaPresente.play().catch(function () {});
         }
 
@@ -904,10 +903,6 @@
 
       btnVoltar.addEventListener('click', function () {
         stopPetals();
-        if (musicaPresente) {
-          musicaPresente.pause();
-          musicaPresente.currentTime = 0;
-        }
         tela2.style.display = 'none';
         tela1.style.display = 'flex';
         window.scrollTo(0, 0);
@@ -928,3 +923,4 @@
   </script>
 </body>
 </html>
+```[cite: 7, 11]
