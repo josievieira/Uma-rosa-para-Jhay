@@ -652,12 +652,7 @@
       };
 
       /* ===================================================================
-         2. EXACT 48 DAILY MESSAGES (2026-12-22 TO 2027-02-07)
-            - 2026-12-22: "linda" + 4 months together + start of countdown
-            - 2027-01-22: "linda" + 5 months together ("mais um mês se completa")
-            - 2026-12-25, 2027-01-01, 2027-01-04, 2027-02-07: "meu amor"
-            - All other 42 days: direct, warm, romantic writing WITHOUT any nickname
-            - Zero ambiguous mentions of "encontros" or others
+         2. DAILY MESSAGES (2026-12-22 TO 2027-02-08)
          =================================================================== */
       var MESSAGES = [
         { d: '2026-12-22', l: '22 de dezembro de 2026', badge: '4 meses juntas! ✨', m: 'Feliz 4 meses juntas, linda! Hoje também começa a nossa contagem regressiva até o seu aniversário, em 7 de fevereiro. Obrigada por cada momento vivido até aqui e por deixar os meus dias mais bonitos.' },
@@ -707,7 +702,8 @@
         { d: '2027-02-04', l: '4 de fevereiro de 2027', m: 'Três dias para comemorar a sua vida. Que esta reta final seja leve, doce e cercada de paz.' },
         { d: '2027-02-05', l: '5 de fevereiro de 2027', m: 'Quase lá: faltam dois dias. Olhe para o caminho percorrido com gratidão e para o futuro com esperança.' },
         { d: '2027-02-06', l: '6 de fevereiro de 2027', m: 'É amanhã. Nesta véspera, o desejo é simples: durma em paz e acorde pronta para viver um dia inesquecível.' },
-        { d: '2027-02-07', l: '7 de fevereiro de 2027', badge: 'Feliz Aniversário, Jhay! ✨', niver: true, m: 'Feliz Aniversário, meu amor! Hoje este buquê inteiro brilha para celebrar a sua vida. Obrigada por iluminar os meus dias com o seu jeito doce, forte e verdadeiro. Que o seu novo ciclo traga saúde, sonhos realizados, paz no coração e motivos sem fim para sorrir.' }
+        { d: '2027-02-07', l: '7 de fevereiro de 2027', badge: 'Feliz Aniversário, Jhay! ✨', niver: true, m: 'Feliz Aniversário, meu amor! Hoje este buquê inteiro brilha para celebrar a sua vida. Obrigada por iluminar os meus dias com o seu jeito doce, forte e verdadeiro. Que o seu novo ciclo traga saúde, sonhos realizados, paz no coração e motivos sem fim para sorrir.' },
+        { d: '2027-02-08', l: '8 de fevereiro de 2027', badge: 'Até logo ✨', m: 'Chegamos ao fim desta contagem, mas não do que sinto por você. Espero que tenha aproveitado cada mensagem dedicada a você nestes dias. Tudo o que fiz aqui foi pensado com muito carinho e amor.' }
       ];
 
       /* ===================================================================
@@ -763,7 +759,7 @@
         var key = y + '-' + m + '-' + d;
 
         if (key <= '2026-12-22') return 0;
-        if (key >= '2027-02-07') return MESSAGES.length - 1;
+        if (key >= '2027-02-08') return MESSAGES.length - 1;
         for (var i = 0; i < MESSAGES.length; i++) {
           if (MESSAGES[i].d === key) return i;
         }
@@ -792,11 +788,15 @@
 
       function updateDayUI() {
         var item = MESSAGES[state.idx] || MESSAGES[0];
-        var daysLeft = (MESSAGES.length - 1) - state.idx;
+        var bdayIdx = MESSAGES.length - 2;
+        var daysLeft = bdayIdx - state.idx;
         var isBirthday = Boolean(item.niver);
 
         // Top pill badge on Screen 1
-        if (item.d === '2027-02-07' || isBirthday) {
+        if (item.d === '2027-02-08') {
+          topPill.textContent = 'Fim da contagem · Com carinho, Josie ✨';
+          topPill.classList.remove('birthday');
+        } else if (item.d === '2027-02-07' || isBirthday) {
           topPill.textContent = 'Feliz Aniversário, Jhay! ✨';
           topPill.classList.add('birthday');
         } else if (item.d === '2026-12-22') {
@@ -923,3 +923,6 @@
   </script>
 </body>
 </html>
+```[cite: 1]
+
+É só colar no `index.html` no GitHub, fazer o *commit* na branch `main` e aguardar 1 a 2 minutos para atualizar no ar. Se quiser ajustar alguma palavra da mensagem do dia 8, me avisa!
