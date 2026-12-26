@@ -632,6 +632,9 @@
     </div>
   </section>
 
+  <!-- Áudio do presente -->
+  <audio id="musica-presente" src="./forever.mp3" preload="auto"></audio>
+
   <script>
     (function () {
       'use strict';
@@ -745,6 +748,7 @@
       var specialBadge   = document.getElementById('special-badge');
       var cardBody       = document.getElementById('card-body');
       var petalsLayer    = document.getElementById('petals-layer');
+      var musicaPresente = document.getElementById('musica-presente');
 
       /* ===================================================================
          5. HELPERS & UI UPDATES
@@ -885,6 +889,12 @@
         tela1.style.display = 'none';
         tela2.style.display = 'flex';
         window.scrollTo(0, 0);
+
+        if (musicaPresente) {
+          musicaPresente.currentTime = 0;
+          musicaPresente.play().catch(function () {});
+        }
+
         if (MESSAGES[state.idx] && MESSAGES[state.idx].niver) {
           startPetals();
         } else {
@@ -894,6 +904,10 @@
 
       btnVoltar.addEventListener('click', function () {
         stopPetals();
+        if (musicaPresente) {
+          musicaPresente.pause();
+          musicaPresente.currentTime = 0;
+        }
         tela2.style.display = 'none';
         tela1.style.display = 'flex';
         window.scrollTo(0, 0);
